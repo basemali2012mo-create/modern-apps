@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة modern apps — لوحة المراجعة</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --border: #334155; --success: #22c55e; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    }
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+      font-weight: 600; color: #fff; font-size: 0.9rem;
+    }
+    .btn-approve { background: var(--success); }
+    .btn-reject { background: var(--danger); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding: 12px 0;
+    }
+    .row:last-child { border-bottom: none; }
+    .badge { padding: 3px 10px; border-radius: 99px; font-size: 0.8rem; background: #334155; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h2 style="margin:0 0 6px;">لوحة إدارة ومراجعة modern apps</h2>
+    <div style="color:var(--muted);font-size:0.9rem;">
+      المسؤول: <strong>باسم علي محمد (Bassem Ali Mohammed)</strong> | ID: <strong>20126002</strong> | اتصالات كاش: <strong>01115211605</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">طلبات قيد المراجعة (الحد الأقصى: 1 ساعة)</h3>
+      <button class="btn" style="background:var(--primary);" onclick="render()">تحديث القائمة</button>
+    </div>
+    <div id="pendingList" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">التطبيقات المنشورة حالياً</h3>
+    <div id="approvedList"></div>
+  </div>
+</div>
+
+<script>
+  const STORE_KEY = 'modern_apps_data_v1';
+
+  function loadData() {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : { users: [], apps: [] };
+  }
+  function saveData(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+  function render() {
+    const data = loadData();
+    const pending = data.apps.filter(a => a.status === 'pending');
+    const approved = data.apps.filter(a => a.status === 'approved');
+
+    document.getElementById('pendingList').innerHTML = pending.map(a => `
+      <div class="row">
+        <div>
+          <strong>${a.name}</strong> <span class="badge">v${a.version}</span> <span class="badge">${a.type === 'new' ? 'جديد 10 ج.م' : 'تحديث 6 ج.م'}</span>
+          <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">
+            المطور: ${a.dev} (${a.devId}) | هاتف التحويل: <strong>${a.txPhone || '—'}</strong>
+          </div>
+          <div style="font-size:0.85rem;margin-top:4px;">${a.desc}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-approve" onclick="setStatus(${a.id}, 'approved')">موافقة ونشر</button>
+          <button class="btn btn-reject" onclick="removeApp(${a.id})">رفض وحذف</button>
+        </div>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">لا توجد طلبات بانتظار المراجعة حالياً.</p>';
+
+    document.getElementById('approvedList').innerHTML = approved.map(a => `
+      <div class="row">
+        <div>
+          <strong>${a.name}</strong> (v${a.version}) — المطور: ${a.dev}
+          <div style="color:var(--muted);font-size:0.82rem;">التحميلات: ${a.downloads}</div>
+        </div>
+        <button class="btn btn-reject" onclick="removeApp(${a.id})">حذف</button>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">لا توجد تطبيقات منشورة.</p>';
+  }
+
+  function setStatus(id, status) {
+    const data = loadData();
+    const app = data.apps.find(a => a.id === id);
+    if (app) { app.status = status; saveData(data); render(); }
+  }
+  function removeApp(id) {
+    if (!confirm('هل أنت متأكد من الحذف؟')) return;
+    const data = loadData();
+    data.apps = data.apps.filter(a => a.id !== id);
+    saveData(data);
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

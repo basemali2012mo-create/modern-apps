@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>modern apps — منصة التطبيقات</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .container { max-width: 1050px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .hidden { display: none !important; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; margin: 6px 0 14px; font-size: 0.95rem;
+    }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat-box {
+      flex: 1; min-width: 150px; background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 14px; border-radius: 12px; text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 1.4rem; color: var(--primary); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-approved { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .fab {
+      position: fixed; bottom: 24px; left: 24px; width: 56px; height: 56px;
+      border-radius: 50%; background: var(--primary); color: #fff;
+      border: none; font-size: 1.8rem; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">modern apps</div>
+  <div id="userBar" class="hidden">
+    <span id="userGreeting" style="margin-left:10px;font-weight:600;"></span>
+    <button class="btn btn-outline btn-sm" onclick="logout()">تسجيل خروج</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Auth Section -->
+  <div id="authSection" class="card" style="max-width:480px;margin:30px auto;">
+    <h2 style="margin-top:0;">إنشاء حساب مجاني</h2>
+    <p style="color:var(--muted);font-size:0.9rem;">سجل كمستخدم لتنزيل التطبيقات، أو كمطور لنشر برامجك وتحديثاتك.</p>
+    <button class="btn btn-outline" style="width:100%;margin-bottom:14px;" onclick="googleSignIn()">المتابعة بحساب Google</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+    <form id="authForm" onsubmit="handleRegister(event)">
+      <label>نوع الحساب</label>
+      <select id="accType" required>
+        <option value="user">مستخدم (مجاني - تنزيل التطبيقات)</option>
+        <option value="developer">مطور (مجاني - رفع التطبيقات والتحديثات)</option>
+      </select>
+      <label>الاسم</label>
+      <input type="text" id="fullName" placeholder="الاسم الكامل" required />
+      <label>اسم المستخدم (Username) - يجب أن يكون فريداً</label>
+      <input type="text" id="username" placeholder="مثال: ahmed_dev" required />
+      <label>النوع</label>
+      <select id="gender">
+        <option value="ذكر">ذكر</option>
+        <option value="أنثى">أنثى</option>
+      </select>
+      <button type="submit" class="btn" style="width:100%;">إنشاء الحساب والدخول</button>
+    </form>
+  </div>
+
+  <!-- Main App Section -->
+  <div id="mainSection" class="hidden">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabStoreBtn" onclick="switchTab('store')">متجر التطبيقات</button>
+      <button class="tab-btn hidden" id="tabDevBtn" onclick="switchTab('dev')">لوحة المطور</button>
+    </div>
+
+    <!-- Store View -->
+    <div id="storeView">
+      <div class="card">
+        <input type="text" id="searchInput" placeholder="ابحث عن تطبيق..." oninput="renderStore()" style="margin:0;" />
+      </div>
+      <div id="appsGrid" class="grid"></div>
+    </div>
+
+    <!-- Developer View -->
+    <div id="devView" class="hidden">
+      <div class="stats">
+        <div class="stat-box"><span style="color:var(--muted);">تطبيقاتي المنشورة</span><strong id="devAppCount">0</strong></div>
+        <div class="stat-box"><span style="color:var(--muted);">إجمالي التحميلات</span><strong id="devDownloads">0</strong></div>
+        <div class="stat-box"><span style="color:var(--muted);">بانتظار المراجعة</span><strong id="devPending">0</strong></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">إدارة تطبيقاتي</h3>
+        <div id="devAppsList"></div>
+      </div>
+      <button class="fab" title="إضافة تطبيق أو تحديث" onclick="openUploadModal()">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;">
+  <div class="card" style="max-width:460px;width:100%;max-height:90vh;overflow-y:auto;">
+    <h3 style="margin-top:0;">إضافة تطبيق جديد / تحديث</h3>
+    <div style="background:#eff6ff;padding:10px 12px;border-radius:10px;font-size:0.85rem;margin-bottom:12px;">
+      <strong>رسوم النشر عبر اتصالات كاش:</strong> <code>01115211605</code><br>
+      • تطبيق جديد: <strong>10 ج.م</strong> | تحديث: <strong>6 ج.م</strong><br>
+      • مدة المراجعة: بحد أقصى <strong>1 ساعة</strong>.
+    </div>
+    <form onsubmit="submitApp(event)">
+      <label>نوع الطلب</label>
+      <select id="reqType" onchange="updateFee()">
+        <option value="new">تطبيق جديد (10 ج.م)</option>
+        <option value="update">تحديث تطبيق (6 ج.م)</option>
+      </select>
+      <label>اسم التطبيق</label>
+      <input type="text" id="appName" required />
+      <label>الإصدار</label>
+      <input type="text" id="appVersion" placeholder="1.0.0" required />
+      <label>وصف مختصر</label>
+      <textarea id="appDesc" rows="2" required></textarea>
+      <label>ملف APK</label>
+      <input type="file" id="appFile" accept=".apk" />
+      <label>رقم المحفظة المحوّل منها (للتأكيد)</label>
+      <input type="text" id="txPhone" placeholder="011xxxxxxxx" required />
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn" style="flex:1;">إرسال للمراجعة</button>
+        <button type="button" class="btn btn-outline" onclick="closeUploadModal()">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const STORE_KEY = 'modern_apps_data_v1';
+  const USER_KEY = 'modern_apps_current_user';
+
+  function loadData() {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+    const seed = {
+      users: [],
+      apps: [
+        { id: 1, name: 'آلة حاسبة خفيفة', version: '1.0.0', desc: 'آلة حاسبة سريعة للعمليات الأساسية.', dev: 'باسم علي', devId: '20126002', downloads: 124, status: 'approved', type: 'new', fee: 10 },
+        { id: 2, name: 'ملاحظات خفيفة', version: '1.0.0', desc: 'دفتر ملاحظات سريع وحفظ تلقائي.', dev: 'باسم علي', devId: '20126002', downloads: 89, status: 'approved', type: 'new', fee: 10 }
+      ]
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(seed));
+    return seed;
+  }
+  function saveData(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+  let currentUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+
+  function init() {
+    if (currentUser) {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('mainSection').classList.remove('hidden');
+      document.getElementById('userBar').classList.remove('hidden');
+      document.getElementById('userGreeting').textContent = `${currentUser.name} (${currentUser.type === 'developer' ? 'مطور' : 'مستخدم'}) | ID: ${currentUser.id}`;
+      if (currentUser.type === 'developer') {
+        document.getElementById('tabDevBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('tabDevBtn').classList.add('hidden');
+      }
+      renderStore();
+      renderDev();
+    }
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const data = loadData();
+    const username = document.getElementById('username').value.trim();
+    if (data.users.some(u => u.username === username)) {
+      alert('اسم المستخدم (Username) مستخدم بالفعل، اختر اسماً آخر.');
+      return;
+    }
+    const newUser = {
+      id: Math.floor(10000000 + Math.random() * 90000000).toString(),
+      name: document.getElementById('fullName').value.trim(),
+      username,
+      type: document.getElementById('accType').value,
+      gender: document.getElementById('gender').value
+    };
+    data.users.push(newUser);
+    saveData(data);
+    currentUser = newUser;
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+    init();
+  }
+
+  function googleSignIn() {
+    const newUser = {
+      id: Math.floor(10000000 + Math.random() * 90000000).toString(),
+      name: 'مستخدم Google',
+      username: 'g_' + Math.floor(Math.random() * 9999),
+      type: 'developer',
+      gender: 'ذكر'
+    };
+    const data = loadData();
+    data.users.push(newUser);
+    saveData(data);
+    currentUser = newUser;
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+    init();
+  }
+
+  function logout() {
+    localStorage.removeItem(USER_KEY);
+    location.reload();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('storeView').classList.toggle('hidden', tab !== 'store');
+    document.getElementById('devView').classList.toggle('hidden', tab !== 'dev');
+    document.getElementById('tabStoreBtn').classList.toggle('active', tab === 'store');
+    document.getElementById('tabDevBtn').classList.toggle('active', tab === 'dev');
+    if (tab === 'dev') renderDev();
+    else renderStore();
+  }
+
+  function renderStore() {
+    const data = loadData();
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    const approved = data.apps.filter(a => a.status === 'approved' && (a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)));
+    const grid = document.getElementById('appsGrid');
+    grid.innerHTML = approved.map(a => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h4 style="margin:0;">${a.name}</h4>
+          <span class="badge badge-approved">v${a.version}</span>
+        </div>
+        <p style="color:var(--muted);font-size:0.9rem;margin:8px 0;">${a.desc}</p>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+          المطور: ${a.dev} | التحميلات: <strong>${a.downloads}</strong>
+        </div>
+        <button class="btn btn-sm" style="width:100%;" onclick="downloadApp(${a.id})">تحميل APK</button>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">لا توجد تطبيقات مطابقة.</p>';
+  }
+
+  function downloadApp(id) {
+    const data = loadData();
+    const app = data.apps.find(a => a.id === id);
+    if (app) {
+      app.downloads += 1;
+      saveData(data);
+      renderStore();
+      alert('جاري تحميل ' + app.name + ' (نسخة تجريبية)');
+    }
+  }
+
+  function renderDev() {
+    if (!currentUser || currentUser.type !== 'developer') return;
+    const data = loadData();
+    const mine = data.apps.filter(a => a.devId === currentUser.id);
+    document.getElementById('devAppCount').textContent = mine.filter(a => a.status === 'approved').length;
+    document.getElementById('devDownloads').textContent = mine.reduce((s, a) => s + a.downloads, 0);
+    document.getElementById('devPending').textContent = mine.filter(a => a.status === 'pending').length;
+    const list = document.getElementById('devAppsList');
+    list.innerHTML = mine.map(a => `
+      <div style="border-bottom:1px solid var(--border);padding:10px 0;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong>${a.name}</strong> (v${a.version})
+          <div style="font-size:0.82rem;color:var(--muted);">التحميلات: ${a.downloads} | الرسوم: ${a.fee} ج.م</div>
+        </div>
+        <span class="badge ${a.status === 'approved' ? 'badge-approved' : 'badge-pending'}">
+          ${a.status === 'approved' ? 'منشور' : 'قيد المراجعة (≤ 1 ساعة)'}
+        </span>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">لم تضف أي تطبيقات بعد. اضغط زر (+) بالأسفل للبدء.</p>';
+  }
+
+  function openUploadModal() { document.getElementById('uploadModal').classList.remove('hidden'); }
+  function closeUploadModal() { document.getElementById('uploadModal').classList.add('hidden'); }
+
+  function submitApp(e) {
+    e.preventDefault();
+    const data = loadData();
+    const type = document.getElementById('reqType').value;
+    const newApp = {
+      id: Date.now(),
+      name: document.getElementById('appName').value.trim(),
+      version: document.getElementById('appVersion').value.trim(),
+      desc: document.getElementById('appDesc').value.trim(),
+      dev: currentUser.name,
+      devId: currentUser.id,
+      downloads: 0,
+      status: 'pending',
+      type,
+      fee: type === 'new' ? 10 : 6,
+      txPhone: document.getElementById('txPhone').value.trim(),
+      createdAt: new Date().toLocaleString('ar-EG')
+    };
+    data.apps.push(newApp);
+    saveData(data);
+    closeUploadModal();
+    renderDev();
+    alert('تم إرسال الطلب للمراجعة! سيتم الرد خلال ساعة بحد أقصى.');
+  }
+
+  init();
+</script>
+</body>
+</html>
